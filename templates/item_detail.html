@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }}{% endblock %}
+{% block page_title %}Detail Instrumen{% endblock %}
+
+{% block content %}
+<div class="space-y-5">
+
+  <!-- Breadcrumb -->
+  <div class="flex items-center gap-2 text-sm text-slate-400">
+    <a href="{{ url_for('inventory') }}" class="hover:text-white transition-colors">Inventaris</a>
+    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+    </svg>
+    <span class="text-white">{{ item.name }}</span>
+  </div>
+
+  <!-- Header Card -->
+  <div class="bg-slate-900 border border-slate-800 rounded-xl p-6">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div class="flex items-start gap-4">
+        <div class="w-14 h-14 bg-brand-900/50 rounded-xl flex items-center justify-center flex-shrink-0 border border-brand-700/50">
+          <svg class="w-7 h-7 text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-3 mb-1 flex-wrap">
+            <span class="font-mono text-sm text-slate-400 bg-slate-800 px-2 py-0.5 rounded border border-slate-700">
+              {{ item.sku }}
+            </span>
+            <span class="text-xs px-2 py-0.5 rounded-full border font-semibold
+              {% if item.category == 'Transmitter' %}bg-blue-900/40 border-blue-700 text-blue-300
+              {% elif item.category == 'Valve' %}bg-purple-900/40 border-purple-700 text-purple-300
+              {% elif item.category == 'PSV' %}bg-red-900/40 border-red-700 text-red-300
+              {% elif item.category == 'Piping' %}bg-cyan-900/40 border-cyan-700 text-cyan-300
+              {% elif item.category == 'Fitting' %}bg-teal-900/40 border-teal-700 text-teal-300
+              {% else %}bg-slate-700 border-slate-600 text-slate-300{% endif %}">
+              {{ item.category }}
+            </span>
+          </div>
+          <h1 class="text-xl font-bold text-white">{{ item.name }}</h1>
+          <p class="text-slate-400 text-sm mt-0.5">{{ item.brand }} · <span class="font-mono">{{ item.model_number }}</span></p>
+        </div>
+      </div>
+      {% if session.role == 'admin' %}
+      <div class="flex gap-2">
+        <a href="{{ url_for('edit_item', item_id=item.id) }}" class="btn-secondary">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+          </svg>
+          Edit
+        </a>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Spec Grid -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 pt-5 border-t border-slate-800">
+      <div>
+        <p class="text-xs text-slate-500 uppercase tracking-widest font-semibold mb-1">Rating/Range</p>
+        <p class="text-sm text-white font-medium">{{ item.spec_rating or '—' }}</p>
+      </div>
+      <div>
+        <p class="text-xs text-slate-500 uppercase tracking-widest font-semibold mb-1">Material</p>
+        <p class="text-sm text-white font-medium">{{ item.spec_material or '—' }}</p>
+      </div>
+      <div>
+        <p class="text-xs text-slate-500 uppercase tracking-widest font-semibold mb-1">End Connection</p>
+        <p class="text-sm text-white font-medium">{{ item.spec_connection or '—' }}</p>
+      </div>
+      <div>
+        <p class="text-xs text-slate-500 uppercase tracking-widest font-semibold mb-1">Lokasi Rak</p>
+        <p class="text-sm text-white font-mono font-medium">{{ item.rack_location or '—' }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stock Info -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 text-center">
+      <p class="text-xs text-slate-400 uppercase tracking-widest font-semibold mb-2">Stok Saat Ini</p>
+      <p class="text-4xl font-bold font-mono
+        {% if item.current_stock == 0 %}text-red-400
+        {% elif item.current_stock <= item.min_stock %}text-amber-400
+        {% else %}text-emerald-400{% endif %}">
+        {{ item.current_stock }}
+      </p>
+      <p class="text-sm text-slate-400 mt-1">unit</p>
+    </div>
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 text-center">
+      <p class="text-xs text-slate-400 uppercase tracking-widest font-semibold mb-2">Stok Minimum</p>
+      <p class="text-4xl font-bold font-mono text-slate-300">{{ item.min_stock }}</p>
+      <p class="text-sm text-slate-400 mt-1">unit (buffer)</p>
+    </div>
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 text-center">
+      <p class="text-xs text-slate-400 uppercase tracking-widest font-semibold mb-2">Nilai Aset</p>
+      <p class="text-2xl font-bold font-mono text-brand-400">
+        Rp {{ "{:,.0f}".format(item.current_stock * item.unit_price) }}
+      </p>
+      <p class="text-sm text-slate-400 mt-1">@ Rp {{ "{:,.0f}".format(item.unit_price) }}/unit</p>
+    </div>
+  </div>
+
+  <!-- Quick transaction link -->
+  <div class="flex gap-3">
+    <a href="{{ url_for('transactions') }}?item_id={{ item.id }}" class="btn-primary">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+      </svg>
+      Input Transaksi
+    </a>
+  </div>
+
+  <!-- Mutation History for this item -->
+  <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+    <div class="px-5 py-4 border-b border-slate-800">
+      <h2 class="font-semibold text-white text-sm">Riwayat Mutasi</h2>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Tanggal & Waktu</th>
+            <th>Tipe</th>
+            <th class="text-right">Jumlah</th>
+            <th>No. Referensi</th>
+            <th>Keterangan</th>
+            <th>Dicatat Oleh</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in mutations %}
+          <tr>
+            <td class="text-slate-400 text-xs font-mono whitespace-nowrap">
+              {{ m.timestamp.strftime('%d %b %Y, %H:%M') }}
+            </td>
+            <td>
+              {% if m.mutation_type == 'IN' %}
+                <span class="badge-in">▲ MASUK</span>
+              {% else %}
+                <span class="badge-out">▼ KELUAR</span>
+              {% endif %}
+            </td>
+            <td class="text-right font-mono font-bold text-lg
+              {% if m.mutation_type == 'IN' %}text-emerald-400{% else %}text-red-400{% endif %}">
+              {{ '+' if m.mutation_type == 'IN' else '-' }}{{ m.quantity }}
+            </td>
+            <td class="font-mono text-xs text-slate-300">{{ m.reference_no or '—' }}</td>
+            <td class="text-sm text-slate-300 max-w-[200px] truncate">{{ m.notes or '—' }}</td>
+            <td class="text-xs text-slate-400">{{ m.user.name if m.user else '—' }}</td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="6" class="text-center py-10 text-slate-500 text-sm">
+              Belum ada riwayat mutasi untuk instrumen ini.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}Riwayat Mutasi{% endblock %}
+{% block page_title %}Riwayat Mutasi — Audit Log{% endblock %}
+
+{% block content %}
+<!-- Filter Bar -->
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-4 mb-5">
+  <form method="GET" class="flex flex-wrap gap-3 items-end">
+    <div class="flex-1 min-w-[200px]">
+      <label class="form-label">Cari</label>
+      <div class="relative">
+        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+        <input type="text" name="q" value="{{ q }}" placeholder="Nama instrumen atau No. Referensi..."
+               class="form-input pl-9"/>
+      </div>
+    </div>
+    <div class="w-44">
+      <label class="form-label">Jenis Mutasi</label>
+      <select name="type" class="form-input">
+        <option value="">Semua Tipe</option>
+        <option value="IN"  {% if mut_type == 'IN'  %}selected{% endif %}>▲ Stok Masuk</option>
+        <option value="OUT" {% if mut_type == 'OUT' %}selected{% endif %}>▼ Stok Keluar</option>
+      </select>
+    </div>
+    <button type="submit" class="btn-primary">Filter</button>
+    {% if q or mut_type %}
+    <a href="{{ url_for('history') }}" class="btn-secondary">Reset</a>
+    {% endif %}
+    <a href="{{ url_for('export_history') }}" class="btn-secondary ml-auto">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+      </svg>
+      Export CSV
+    </a>
+  </form>
+</div>
+
+<!-- Summary Chips -->
+<div class="flex items-center gap-3 mb-4 text-xs">
+  <span class="text-slate-400">
+    Total: <span class="text-white font-semibold font-mono">{{ pagination.total }}</span> record
+  </span>
+  <span class="text-slate-600">|</span>
+  <span class="text-slate-400">
+    Halaman <span class="font-mono text-white">{{ pagination.page }}/{{ pagination.pages }}</span>
+  </span>
+</div>
+
+<!-- Table -->
+<div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Tanggal & Waktu</th>
+          <th>SKU</th>
+          <th>Nama Instrumen</th>
+          <th class="text-center">Tipe</th>
+          <th class="text-right">Jumlah</th>
+          <th>No. Referensi</th>
+          <th>Keterangan</th>
+          <th>Dicatat Oleh</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in pagination.items %}
+        <tr>
+          <td class="whitespace-nowrap">
+            <p class="text-sm text-white font-mono">{{ m.timestamp.strftime('%d %b %Y') }}</p>
+            <p class="text-xs text-slate-400 font-mono">{{ m.timestamp.strftime('%H:%M:%S') }}</p>
+          </td>
+          <td>
+            <span class="font-mono text-xs text-slate-300 bg-slate-800 px-2 py-0.5 rounded border border-slate-700">
+              {{ m.item.sku }}
+            </span>
+          </td>
+          <td>
+            <a href="{{ url_for('item_detail', item_id=m.item.id) }}"
+               class="font-semibold text-white hover:text-brand-400 transition-colors text-sm">
+              {{ m.item.name }}
+            </a>
+            <p class="text-xs text-slate-500">{{ m.item.brand }}</p>
+          </td>
+          <td class="text-center">
+            {% if m.mutation_type == 'IN' %}
+              <span class="badge-in">▲ MASUK</span>
+            {% else %}
+              <span class="badge-out">▼ KELUAR</span>
+            {% endif %}
+          </td>
+          <td class="text-right">
+            <span class="font-mono font-bold text-lg
+              {% if m.mutation_type == 'IN' %}text-emerald-400{% else %}text-red-400{% endif %}">
+              {{ '+' if m.mutation_type == 'IN' else '-' }}{{ m.quantity }}
+            </span>
+          </td>
+          <td class="font-mono text-xs text-slate-300 whitespace-nowrap">
+            {% if m.reference_no %}
+            <span class="bg-slate-800 px-2 py-0.5 rounded border border-slate-700">{{ m.reference_no }}</span>
+            {% else %}—{% endif %}
+          </td>
+          <td class="text-sm text-slate-300 max-w-[200px]">
+            <span class="truncate block" title="{{ m.notes }}">{{ m.notes or '—' }}</span>
+          </td>
+          <td class="text-xs text-slate-400">
+            {% if m.user %}
+            <p>{{ m.user.name }}</p>
+            <p class="text-slate-600 capitalize">{{ m.user.role }}</p>
+            {% else %}—{% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" class="text-center py-16">
+            <svg class="w-10 h-10 text-slate-700 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+            <p class="text-slate-500 text-sm font-semibold">Tidak ada data mutasi</p>
+            <p class="text-slate-600 text-xs mt-1">Coba ubah filter pencarian</p>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  {% if pagination.pages > 1 %}
+  <div class="px-5 py-4 border-t border-slate-800 flex items-center justify-between">
+    <p class="text-xs text-slate-400">
+      Menampilkan {{ ((pagination.page - 1) * 20) + 1 }}–{{ [pagination.page * 20, pagination.total]|min }}
+      dari {{ pagination.total }} record
+    </p>
+    <div class="flex gap-1">
+      {% if pagination.has_prev %}
+      <a href="{{ url_for('history', page=pagination.prev_num, q=q, type=mut_type) }}"
+         class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm rounded-lg transition-colors">
+        ← Prev
+      </a>
+      {% endif %}
+      {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+        {% if p %}
+          <a href="{{ url_for('history', page=p, q=q, type=mut_type) }}"
+             class="px-3 py-1.5 text-sm rounded-lg transition-colors
+                    {% if p == pagination.page %}bg-brand-600 text-white{% else %}bg-slate-800 hover:bg-slate-700 text-slate-300{% endif %}">
+            {{ p }}
+          </a>
+        {% else %}
+          <span class="px-2 py-1.5 text-slate-600 text-sm">…</span>
+        {% endif %}
+      {% endfor %}
+      {% if pagination.has_next %}
+      <a href="{{ url_for('history', page=pagination.next_num, q=q, type=mut_type) }}"
+         class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm rounded-lg transition-colors">
+        Next →
+      </a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

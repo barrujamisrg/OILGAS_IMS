@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}Inventaris{% endblock %}
+{% block page_title %}Manajemen Inventaris{% endblock %}
+
+{% block content %}
+<!-- Search & Filter Bar -->
+<div class="bg-slate-900 border border-slate-800 rounded-xl p-4 mb-5">
+  <form method="GET" class="flex flex-wrap gap-3 items-end">
+    <div class="flex-1 min-w-[200px]">
+      <label class="form-label">Cari Instrumen</label>
+      <div class="relative">
+        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+        <input type="text" name="q" value="{{ q }}" placeholder="Nama, Brand, Model, SKU..."
+               class="form-input pl-9"/>
+      </div>
+    </div>
+    <div class="w-48">
+      <label class="form-label">Kategori</label>
+      <select name="category" class="form-input">
+        <option value="">Semua Kategori</option>
+        {% for cat in categories %}
+        <option value="{{ cat }}" {% if selected_cat == cat %}selected{% endif %}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn-primary">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+      </svg>
+      Filter
+    </button>
+    {% if q or selected_cat %}
+    <a href="{{ url_for('inventory') }}" class="btn-secondary">Reset</a>
+    {% endif %}
+    {% if session.role == 'admin' %}
+    <a href="{{ url_for('add_item') }}" class="btn-primary ml-auto">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+      </svg>
+      Tambah Instrumen
+    </a>
+    {% endif %}
+  </form>
+</div>
+
+<!-- Result count -->
+<div class="flex items-center justify-between mb-3">
+  <p class="text-sm text-slate-400">
+    Menampilkan <span class="text-white font-semibold">{{ items|length }}</span> instrumen
+    {% if q %} untuk pencarian "<span class="text-brand-400">{{ q }}</span>"{% endif %}
+    {% if selected_cat %} dalam kategori "<span class="text-brand-400">{{ selected_cat }}</span>"{% endif %}
+  </p>
+</div>
+
+<!-- Table -->
+<div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th>Nama Instrumen</th>
+          <th>Kategori</th>
+          <th>Brand / Model</th>
+          <th>Spesifikasi</th>
+          <th>Lokasi</th>
+          <th class="text-center">Stok</th>
+          <th>Status</th>
+          <th class="text-right">Harga Beli</th>
+          <th class="text-center">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td>
+            <span class="font-mono text-xs text-slate-300 bg-slate-800 px-2 py-0.5 rounded border border-slate-700">
+              {{ item.sku }}
+            </span>
+          </td>
+          <td>
+            <a href="{{ url_for('item_detail', item_id=item.id) }}"
+               class="font-semibold text-white hover:text-brand-400 transition-colors">
+              {{ item.name }}
+            </a>
+          </td>
+          <td>
+            <span class="text-xs px-2 py-0.5 rounded-full border font-semibold
+              {% if item.category == 'Transmitter' %}bg-blue-900/40 border-blue-700 text-blue-300
+              {% elif item.category == 'Valve' %}bg-purple-900/40 border-purple-700 text-purple-300
+              {% elif item.category == 'PSV' %}bg-red-900/40 border-red-700 text-red-300
+              {% elif item.category == 'Piping' %}bg-cyan-900/40 border-cyan-700 text-cyan-300
+              {% elif item.category == 'Fitting' %}bg-teal-900/40 border-teal-700 text-teal-300
+              {% else %}bg-slate-700 border-slate-600 text-slate-300{% endif %}">
+              {{ item.category }}
+            </span>
+          </td>
+          <td>
+            <p class="font-semibold text-sm text-slate-200">{{ item.brand }}</p>
+            <p class="text-xs text-slate-500 font-mono mt-0.5">{{ item.model_number }}</p>
+          </td>
+          <td class="text-xs text-slate-400 max-w-[160px]">
+            {% if item.spec_rating %}<p><span class="text-slate-500">Rating:</span> {{ item.spec_rating }}</p>{% endif %}
+            {% if item.spec_material %}<p><span class="text-slate-500">Mat:</span> {{ item.spec_material }}</p>{% endif %}
+            {% if item.spec_connection %}<p><span class="text-slate-500">Conn:</span> {{ item.spec_connection }}</p>{% endif %}
+          </td>
+          <td class="font-mono text-xs text-slate-300">{{ item.rack_location or '-' }}</td>
+          <td class="text-center">
+            <div class="flex flex-col items-center gap-1">
+              <span class="font-mono font-bold text-lg
+                {% if item.current_stock == 0 %}text-red-400
+                {% elif item.current_stock <= item.min_stock %}text-amber-400
+                {% else %}text-emerald-400{% endif %}">
+                {{ item.current_stock }}
+              </span>
+              <span class="text-xs text-slate-500">min: {{ item.min_stock }}</span>
+            </div>
+          </td>
+          <td>
+            {% if item.current_stock == 0 %}
+              <span class="badge-out">HABIS</span>
+            {% elif item.current_stock <= item.min_stock %}
+              <span class="badge-low">⚠ LOW</span>
+            {% else %}
+              <span class="badge-ok">✓ OK</span>
+            {% endif %}
+          </td>
+          <td class="text-right text-sm font-mono text-slate-300 whitespace-nowrap">
+            Rp {{ "{:,.0f}".format(item.unit_price) }}
+          </td>
+          <td>
+            <div class="flex items-center justify-center gap-1.5">
+              <a href="{{ url_for('item_detail', item_id=item.id) }}" class="btn-ghost" title="Detail">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                </svg>
+              </a>
+              {% if session.role == 'admin' %}
+              <a href="{{ url_for('edit_item', item_id=item.id) }}" class="btn-ghost" title="Edit">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                </svg>
+              </a>
+              <form method="POST" action="{{ url_for('delete_item', item_id=item.id) }}"
+                    onsubmit="return confirm('Hapus instrumen \'{{ item.name }}\'? Semua riwayat mutasinya juga akan terhapus.')">
+                <button type="submit" class="btn-danger" title="Hapus">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                  </svg>
+                </button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="10" class="text-center py-16">
+            <svg class="w-12 h-12 text-slate-700 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+            </svg>
+            <p class="text-slate-500 text-sm font-semibold">Tidak ada instrumen ditemukan</p>
+            {% if q or selected_cat %}
+            <p class="text-slate-600 text-xs mt-1">Coba ubah kata kunci pencarian atau filter kategori</p>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

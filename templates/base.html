@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}OilGas IMS{% endblock %} — Instrument Inventory</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet"/>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['IBM Plex Sans', 'sans-serif'],
+            mono: ['IBM Plex Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50:  '#fff7ed',
+              100: '#ffedd5',
+              200: '#fed7aa',
+              300: '#fdba74',
+              400: '#fb923c',
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c',
+              800: '#9a3412',
+              900: '#7c2d12',
+            },
+            slate: {
+              850: '#172033',
+              950: '#0b1120',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'IBM Plex Sans', sans-serif; }
+    .font-mono { font-family: 'IBM Plex Mono', monospace; }
+    .sidebar-link { @apply flex items-center gap-3 px-4 py-2.5 rounded-lg text-slate-300 hover:bg-slate-700 hover:text-white transition-all duration-150 text-sm font-medium; }
+    .sidebar-link.active { @apply bg-brand-600 text-white shadow-lg; }
+    .stat-card { @apply bg-slate-800 border border-slate-700 rounded-xl p-5; }
+    .badge-in  { @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-semibold bg-emerald-900/50 text-emerald-300 border border-emerald-700; }
+    .badge-out { @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-mono font-semibold bg-red-900/50 text-red-300 border border-red-700; }
+    .badge-low { @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-amber-900/50 text-amber-300 border border-amber-600; }
+    .badge-ok  { @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-900/30 text-emerald-400 border border-emerald-800; }
+    .btn-primary { @apply inline-flex items-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold rounded-lg transition-colors; }
+    .btn-secondary { @apply inline-flex items-center gap-2 px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white text-sm font-semibold rounded-lg transition-colors; }
+    .btn-danger { @apply inline-flex items-center gap-2 px-3 py-1.5 bg-red-700 hover:bg-red-600 text-white text-xs font-semibold rounded-lg transition-colors; }
+    .btn-ghost { @apply inline-flex items-center gap-2 px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold rounded-lg transition-colors; }
+    .form-input { @apply w-full bg-slate-700 border border-slate-600 text-white placeholder-slate-400 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition; }
+    .form-label { @apply block text-xs font-semibold uppercase tracking-widest text-slate-400 mb-1.5; }
+    .data-table { @apply w-full text-sm text-left; }
+    .data-table thead { @apply text-xs uppercase tracking-widest text-slate-400 border-b border-slate-700; }
+    .data-table thead th { @apply px-4 py-3 font-semibold; }
+    .data-table tbody tr { @apply border-b border-slate-800 hover:bg-slate-700/40 transition-colors; }
+    .data-table tbody td { @apply px-4 py-3; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #1e293b; }
+    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+    .alert-flash { animation: slideIn 0.3s ease; }
+    @keyframes slideIn { from { opacity:0; transform: translateY(-8px); } to { opacity:1; transform: translateY(0); } }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+
+<body class="bg-slate-950 text-white h-full min-h-screen flex">
+
+<!-- ── Sidebar ─────────────────────────────────────────────────────────── -->
+<aside class="w-64 flex-shrink-0 bg-slate-900 border-r border-slate-800 flex flex-col min-h-screen">
+  <!-- Logo -->
+  <div class="p-5 border-b border-slate-800">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 bg-brand-600 rounded-lg flex items-center justify-center flex-shrink-0">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+        </svg>
+      </div>
+      <div>
+        <p class="text-white font-bold text-sm leading-tight">OilGas IMS</p>
+        <p class="text-slate-400 text-xs">Instrument Inventory</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <nav class="flex-1 p-3 space-y-0.5">
+    <p class="text-xs font-semibold uppercase tracking-widest text-slate-500 px-4 py-2 mt-1">Menu Utama</p>
+    <a href="{{ url_for('dashboard') }}"
+       class="sidebar-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+      </svg>
+      Dashboard
+    </a>
+    <a href="{{ url_for('inventory') }}"
+       class="sidebar-link {% if request.endpoint in ['inventory','item_detail','add_item','edit_item'] %}active{% endif %}">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+      </svg>
+      Inventaris
+    </a>
+    <a href="{{ url_for('transactions') }}"
+       class="sidebar-link {% if request.endpoint == 'transactions' %}active{% endif %}">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+      </svg>
+      Transaksi Stok
+    </a>
+    <a href="{{ url_for('history') }}"
+       class="sidebar-link {% if request.endpoint == 'history' %}active{% endif %}">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+      </svg>
+      Riwayat Mutasi
+    </a>
+
+    <p class="text-xs font-semibold uppercase tracking-widest text-slate-500 px-4 py-2 mt-3">Export</p>
+    <a href="{{ url_for('export_inventory') }}"
+       class="sidebar-link">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+      </svg>
+      Export Inventaris CSV
+    </a>
+    <a href="{{ url_for('export_history') }}"
+       class="sidebar-link">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+      </svg>
+      Export Mutasi CSV
+    </a>
+  </nav>
+
+  <!-- User Info -->
+  <div class="p-4 border-t border-slate-800">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 bg-brand-700 rounded-full flex items-center justify-center flex-shrink-0">
+        <span class="text-xs font-bold text-white">
+          {{ session.name[0] | upper if session.name else '?' }}
+        </span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-semibold text-white truncate">{{ session.name }}</p>
+        <p class="text-xs text-slate-400 capitalize">{{ session.role }}</p>
+      </div>
+      <a href="{{ url_for('logout') }}" class="text-slate-400 hover:text-red-400 transition-colors" title="Logout">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+</aside>
+
+<!-- ── Main Content ─────────────────────────────────────────────────────── -->
+<div class="flex-1 flex flex-col min-h-screen overflow-hidden">
+
+  <!-- Top bar -->
+  <header class="bg-slate-900 border-b border-slate-800 px-6 py-4 flex items-center justify-between">
+    <h1 class="text-lg font-bold text-white">{% block page_title %}Dashboard{% endblock %}</h1>
+    <div class="flex items-center gap-3 text-sm text-slate-400">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+      <span id="clock"></span>
+    </div>
+  </header>
+
+  <!-- Flash messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="px-6 pt-4 space-y-2">
+        {% for category, message in messages %}
+          <div class="alert-flash flex items-start gap-3 px-4 py-3 rounded-lg border text-sm font-medium
+            {% if category == 'success' %}bg-emerald-900/40 border-emerald-700 text-emerald-300
+            {% elif category == 'danger' %}bg-red-900/40 border-red-700 text-red-300
+            {% elif category == 'warning' %}bg-amber-900/40 border-amber-700 text-amber-300
+            {% else %}bg-blue-900/40 border-blue-700 text-blue-300{% endif %}">
+            <svg class="w-4 h-4 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              {% if category == 'success' %}
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              {% elif category == 'danger' %}
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              {% else %}
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              {% endif %}
+            </svg>
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Page content -->
+  <main class="flex-1 overflow-auto p-6">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<script>
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clock').textContent = now.toLocaleString('id-ID', {
+      weekday: 'short', day: '2-digit', month: 'short', year: 'numeric',
+      hour: '2-digit', minute: '2-digit', second: '2-digit'
+    });
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

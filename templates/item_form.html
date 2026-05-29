@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if item else 'Tambah' }} Instrumen{% endblock %}
+{% block page_title %}{{ 'Edit' if item else 'Tambah' }} Instrumen{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl">
+  <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-800">
+      <h2 class="font-semibold text-white">
+        {{ 'Edit Data: ' + item.name if item else 'Tambah Instrumen Baru' }}
+      </h2>
+      <p class="text-xs text-slate-400 mt-0.5">Isi semua field yang diperlukan. Field bertanda * wajib diisi.</p>
+    </div>
+
+    <form method="POST" class="p-6 space-y-6">
+
+      <!-- Identity -->
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-widest text-brand-400 mb-4 flex items-center gap-2">
+          <span class="w-5 h-5 bg-brand-700 rounded flex items-center justify-center text-[10px]">1</span>
+          Identifikasi
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="form-label">SKU *</label>
+            <input type="text" name="sku" required
+                   value="{{ item.sku if item else form.get('sku', '') }}"
+                   placeholder="cth: INS-001, VLV-005"
+                   class="form-input font-mono"/>
+          </div>
+          <div>
+            <label class="form-label">Kategori *</label>
+            <select name="category" required class="form-input">
+              <option value="">-- Pilih Kategori --</option>
+              {% for cat in [
+  'Pressure Transmitter',
+  'Differential Pressure Transmitter',
+  'Flow Transmitter',
+  'Level Transmitter',
+  'Temperature Transmitter',
+  'Multivariable Transmitter',
+  'Control Valve',
+  'Ball Valve',
+  'Gate Valve',
+  'Globe Valve',
+  'Needle Valve',
+  'Check Valve',
+  'Solenoid Valve',
+  'Butterfly Valve',
+  'PSV / Safety Valve',
+  'Pilot Operated Safety Valve',
+  'Rupture Disk',
+  'Actuator',
+  'Positioner / I-P Converter',
+  'Manifold Valve',
+  'Pipe & Tube',
+  'Flange & Gasket',
+  'Fitting & Connector',
+  'Instrument Cable',
+  'Junction Box',
+  'Zener Barrier / Isolator',
+  'Consumable & Spare Parts',
+  'Other'
+] %}
+              <option value="{{ cat }}"
+                {% if (item and item.category == cat) or form.get('category') == cat %}selected{% endif %}>
+                {{ cat }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="form-label">Nama Instrumen *</label>
+            <input type="text" name="name" required
+                   value="{{ item.name if item else form.get('name', '') }}"
+                   placeholder="cth: Pressure Transmitter 4-20mA HART"
+                   class="form-input"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- Manufacturer -->
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-widest text-brand-400 mb-4 flex items-center gap-2">
+          <span class="w-5 h-5 bg-brand-700 rounded flex items-center justify-center text-[10px]">2</span>
+          Manufacturer
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="form-label">Brand / Manufacturer *</label>
+            <input type="text" name="brand" required list="brand-list"
+                   value="{{ item.brand if item else form.get('brand', '') }}"
+                   placeholder="cth: Rosemount, ASCO, Kimray..."
+                   class="form-input"/>
+            <datalist id="brand-list">
+              <option value="Rosemount">
+              <option value="ASCO">
+              <option value="Kimray">
+              <option value="Swagelok">
+              <option value="Yokogawa">
+              <option value="Endress+Hauser">
+              <option value="Fisher">
+              <option value="Emerson">
+              <option value="Honeywell">
+              <option value="Parker">
+            </datalist>
+          </div>
+          <div>
+            <label class="form-label">Model / Part Number *</label>
+            <input type="text" name="model_number" required
+                   value="{{ item.model_number if item else form.get('model_number', '') }}"
+                   placeholder="cth: 3051CD2A22A1AB4M5"
+                   class="form-input font-mono"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- Technical Spec -->
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-widest text-brand-400 mb-4 flex items-center gap-2">
+          <span class="w-5 h-5 bg-brand-700 rounded flex items-center justify-center text-[10px]">3</span>
+          Spesifikasi Teknis
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="form-label">Rating / Range</label>
+            <input type="text" name="spec_rating"
+                   value="{{ item.spec_rating if item else form.get('spec_rating', '') }}"
+                   placeholder="cth: 0–100 bar, ANSI 150#"
+                   class="form-input"/>
+          </div>
+          <div>
+            <label class="form-label">Material</label>
+            <input type="text" name="spec_material"
+                   value="{{ item.spec_material if item else form.get('spec_material', '') }}"
+                   placeholder="cth: SS316L, Carbon Steel"
+                   class="form-input"/>
+          </div>
+          <div>
+            <label class="form-label">End Connection</label>
+            <input type="text" name="spec_connection"
+                   value="{{ item.spec_connection if item else form.get('spec_connection', '') }}"
+                   placeholder="cth: 1/2&quot; NPT, DN25 RF"
+                   class="form-input"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stock & Location -->
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-widest text-brand-400 mb-4 flex items-center gap-2">
+          <span class="w-5 h-5 bg-brand-700 rounded flex items-center justify-center text-[10px]">4</span>
+          Stok & Lokasi
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+          <div>
+            <label class="form-label">Lokasi Rak</label>
+            <input type="text" name="rack_location"
+                   value="{{ item.rack_location if item else form.get('rack_location', '') }}"
+                   placeholder="cth: A-01-03"
+                   class="form-input font-mono"/>
+          </div>
+          <div>
+            <label class="form-label">Stok Minimum *</label>
+            <input type="number" name="min_stock" required min="0"
+                   value="{{ item.min_stock if item else form.get('min_stock', 1) }}"
+                   class="form-input font-mono"/>
+          </div>
+          <div>
+            <label class="form-label">Stok Saat Ini *</label>
+            <input type="number" name="current_stock" required min="0"
+                   value="{{ item.current_stock if item else form.get('current_stock', 0) }}"
+                   class="form-input font-mono"/>
+            <p class="text-xs text-slate-500 mt-1">Stok bisa disesuaikan langsung atau lewat transaksi stok.</p>
+          </div>
+          <div>
+            <label class="form-label">Harga Beli (IDR) *</label>
+            <input type="number" name="unit_price" required min="0" step="1000"
+                   value="{{ item.unit_price|int if item else form.get('unit_price', 0) }}"
+                   class="form-input font-mono"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-3 pt-2 border-t border-slate-800">
+        <button type="submit" class="btn-primary px-6 py-2.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+          </svg>
+          {{ 'Simpan Perubahan' if item else 'Tambah Instrumen' }}
+        </button>
+        <a href="{{ url_for('inventory') }}" class="btn-secondary">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
